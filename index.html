@@ -1,0 +1,60 @@
+
+
+
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pesa App</title>
+<style>
+*{box-sizing:border-box;font-family:Arial}
+body{margin:0;background:#f2f2f2;padding:15px}
+h1{text-align:center;color:#0a7a42}
+.card{background:#fff;padding:15px;border-radius:15px;margin-bottom:15px;box-shadow:0 2px 8px #0001}
+.balance{font-size:32px;font-weight:bold;text-align:center;color:#0a7a42}
+.row{display:flex;gap:10px}
+.row div{flex:1;text-align:center}
+input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #ddd;font-size:16px}
+button{background:#0a7a42;color:#fff;border:none;font-weight:bold}
+.item{display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #eee}
+.in{color:green}.out{color:red}
+</style>
+</head>
+<body>
+<h1>💰 PESA APP</h1>
+<div class="card"><div>Salio Lako</div><div class="balance" id="bal">Ksh 0</div>
+<div class="row"><div>📈 Ingizo<br><b id="inc">0</b></div><div>📉 Matumizi<br><b id="exp">0</b></div></div></div>
+<div class="card">
+<input id="desc" placeholder="Andika - mfano: Chakula, Mshahara">
+<input id="amt" type="number" placeholder="Kiasi - mfano: 500">
+<select id="type"><option value="in">Ingizo +</option><option value="out">Matumizi -</option></select>
+<button onclick="add()">ONGEZA</button>
+</div>
+<div class="card"><h3>Historia</h3><div id="list"></div><button onclick="clearAll()" style="background:#e74c3c">FUTA ZOTE</button></div>
+<script>
+let data=JSON.parse(localStorage.getItem('pesa')||'[]');
+function save(){localStorage.setItem('pesa',JSON.stringify(data));render()}
+function render(){
+let inc=0,exp=0;let h='';
+data.slice().reverse().forEach((x,i)=>{
+if(x.type=='in')inc+=x.amt;else exp+=x.amt;
+h+=`<div class="item"><span>${x.desc}</span><b class="${x.type=='in'?'in':'out'}">${x.type=='in'?'+':'-'} ${x.amt}</b></div>`});
+document.getElementById('bal').innerText='Ksh '+(inc-exp);
+document.getElementById('inc').innerText=inc;
+document.getElementById('exp').innerText=exp;
+document.getElementById('list').innerHTML=h||'Hakuna kumbukumbu bado';
+}
+function add(){
+let d=document.getElementById('desc').value;
+let a=parseInt(document.getElementById('amt').value);
+let t=document.getElementById('type').value;
+if(!d||!a){alert('Jaza jina na kiasi');return}
+data.push({desc:d,amt:a,type:t});save();
+document.getElementById('desc').value='';document.getElementById('amt').value='';
+}
+function clearAll(){if(confirm('Futa zote?')){data=[];save()}}
+render();
+</script>
+</body>
+</html>
